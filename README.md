@@ -14,6 +14,12 @@
   <strong>A smithy for rusty Wayland compositors</strong>
 </p>
 
+## Desktop integration fork
+
+[`integration/desktop`](https://github.com/KIDult2226/desktop-env-forks) carries the HDR changes for the niri fork.
+It also keeps a GLES target readable after a screenshot so that the next live background blit uses the new frame.
+Run `cargo test -p smithay --lib backend::renderer::gles` with Mesa EGL to check the readback-to-blit path.
+
 ## Goals
 
 Smithay aims to provide building blocks to create Wayland compositors in Rust. While not
