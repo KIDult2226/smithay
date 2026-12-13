@@ -18,7 +18,8 @@
 
 [`integration/desktop`](https://github.com/KIDult2226/desktop-env-forks) carries the HDR changes for the niri fork.
 It also keeps a GLES target readable after a screenshot so that the next live background blit uses the new frame.
-Run `cargo test -p smithay --lib backend::renderer::gles` with Mesa EGL to check the readback-to-blit path.
+Magnifying an offscreen texture clamps to its edges instead of blending in pixels from the opposite side.
+Run `cargo test -p smithay --lib backend::renderer::gles` with Mesa EGL to check both paths.
 
 ## Goals
 
