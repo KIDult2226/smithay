@@ -1430,7 +1430,8 @@ impl ExportMem for GlesRenderer {
                 layout,
                 ptr::null_mut(),
             );
-            self.gl.ReadBuffer(ffi::NONE);
+            // READ_BUFFER belongs to the framebuffer. Leave its normal color source
+            // selected: setting NONE here makes later color blits silently skip it.
             self.gl.BindBuffer(ffi::PIXEL_PACK_BUFFER, 0);
             self.gl.GetError()
         };
@@ -1496,7 +1497,6 @@ impl ExportMem for GlesRenderer {
                 layout,
                 ptr::null_mut(),
             );
-            self.gl.ReadBuffer(ffi::NONE);
             self.gl.BindBuffer(ffi::PIXEL_PACK_BUFFER, 0);
             self.gl.GetError()
         };
@@ -3695,6 +3695,34 @@ mod context_activation_tests {
         renderer.cleanup_texture_cache().unwrap();
         renderer.egl_context().unbind().unwrap();
         assert!(!renderer.egl_context().is_current());
+    }
+
+    #[test]
+    fn blit_after_readback_copies_the_next_frame() {
+        let mut renderer = test_renderer();
+        let format = Fourcc::Abgr8888;
+        let size = Size::from((1, 1));
+        let region = Rectangle::from_size(size);
+        let rect = Rectangle::from_size((1, 1).into());
+        let mut src = renderer
+            .import_memory(&[255, 0, 0, 255], format, size, false)
+            .unwrap();
+        let mut dst = renderer
+            .import_memory(&[0, 0, 0, 255], format, size, false)
+            .unwrap();
+        let mut src = renderer.bind(&mut src).unwrap();
+        let mut dst = renderer.bind(&mut dst).unwrap();
+
+        let capture = renderer.copy_framebuffer(&src, region, format).unwrap();
+        let mut frame = renderer.render(&mut src, rect.size, Transform::Normal).unwrap();
+        frame.clear(Color32F::new(0., 1., 0., 1.), &[rect]).unwrap();
+        let _ = frame.finish().unwrap();
+        let _ = renderer
+            .blit(&src, &mut dst, rect, rect, TextureFilter::Nearest)
+            .unwrap();
+        let live = renderer.copy_framebuffer(&dst, region, format).unwrap();
+        assert_eq!(renderer.map_texture(&capture).unwrap(), &[255, 0, 0, 255]);
+        assert_eq!(renderer.map_texture(&live).unwrap(), &[0, 255, 0, 255]);
     }
 
     #[test]
