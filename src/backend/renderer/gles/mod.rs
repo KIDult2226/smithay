@@ -1730,6 +1730,12 @@ impl Offscreen<GlesTexture> for GlesRenderer {
             let mut tex = 0;
             self.gl.GenTextures(1, &mut tex);
             self.gl.BindTexture(ffi::TEXTURE_2D, tex);
+            // Match imported textures. Linear magnification samples outside the
+            // outermost texel centers and GL_REPEAT would mix opposite edges.
+            self.gl
+                .TexParameteri(ffi::TEXTURE_2D, ffi::TEXTURE_WRAP_S, ffi::CLAMP_TO_EDGE as i32);
+            self.gl
+                .TexParameteri(ffi::TEXTURE_2D, ffi::TEXTURE_WRAP_T, ffi::CLAMP_TO_EDGE as i32);
             self.gl.TexImage2D(
                 ffi::TEXTURE_2D,
                 0,
@@ -3723,6 +3729,52 @@ mod context_activation_tests {
         let live = renderer.copy_framebuffer(&dst, region, format).unwrap();
         assert_eq!(renderer.map_texture(&capture).unwrap(), &[255, 0, 0, 255]);
         assert_eq!(renderer.map_texture(&live).unwrap(), &[0, 255, 0, 255]);
+    }
+
+    #[test]
+    fn magnifying_offscreen_texture_does_not_wrap_at_edges() {
+        let mut renderer = test_renderer();
+        let format = Fourcc::Abgr8888;
+        let mut src: GlesTexture = renderer.create_buffer(format, (2, 2).into()).unwrap();
+        let mut dst: GlesTexture = renderer.create_buffer(format, (4, 4).into()).unwrap();
+        {
+            let mut target = renderer.bind(&mut src).unwrap();
+            let mut frame = renderer
+                .render(&mut target, (2, 2).into(), Transform::Normal)
+                .unwrap();
+            let full = Rectangle::from_size((2, 2).into());
+            let corner = Rectangle::from_size((1, 1).into());
+            frame.clear(Color32F::new(0., 0., 1., 1.), &[full]).unwrap();
+            frame.clear(Color32F::new(1., 0., 0., 1.), &[corner]).unwrap();
+            let _ = frame.finish().unwrap();
+        }
+        {
+            let mut target = renderer.bind(&mut dst).unwrap();
+            let rect = Rectangle::from_size((4, 4).into());
+            let mut frame = renderer
+                .render(&mut target, rect.size, Transform::Normal)
+                .unwrap();
+            Frame::render_texture_from_to(
+                &mut frame,
+                &src,
+                Rectangle::from_size(src.size().to_f64()),
+                rect,
+                &[rect],
+                &[],
+                Transform::Normal,
+                1.,
+            )
+            .unwrap();
+            let _ = frame.finish().unwrap();
+        }
+        let map = renderer
+            .copy_texture(&dst, Rectangle::from_size(dst.size()), format)
+            .unwrap();
+        let pixels = renderer.map_texture(&map).unwrap();
+        assert_eq!(&pixels[..4], &[255, 0, 0, 255]);
+        assert!((1..255).contains(&pixels[4]));
+        assert_eq!(&pixels[12..16], &[0, 0, 255, 255]);
+        assert_eq!(&pixels[48..52], &[0, 0, 255, 255]);
     }
 
     #[test]
