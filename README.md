@@ -11,6 +11,29 @@
 
 ---
 
+## 总览 / Overview
+
+![Y900 90° 旋转输出（niri + Smithay）](docs/assets/y900/overview.png)
+
+实机：Lenovo Y900 13"（TB522FU / SM8750）· Arch Linux ARM64 · niri 26.04 + Smithay · 旋转 90°/180°/270° 输出，UI 自动适配。
+
+### 一眼看懂有什么改变 / At a glance
+
+| 方面 | 上游原版 | 本 fork |
+| --- | --- | --- |
+| 嵌套输出触控 | 按下/移动/释放坐标可能不一致 | 嵌套矩形输出统一 press/move/release 坐标 |
+| 截图读取 | 可能读到旧帧 | 截图旧帧读取防护，配合 niri 截图/录屏隔离 |
+| HDR / 色彩 | 基础 | HDR/color state 处理，供 niri 整屏旋转/HDR/截图路径使用 |
+| 形态 | 库 | 被 niri 链接使用（无独立可执行包），Y900 3× 实机验证 |
+
+### GIF 演示 / Demos
+
+| 功能 | 演示 |
+| --- | --- |
+| 整屏旋转（0°/90°/180°/270° 实机状态） | ![Rotation states](docs/assets/y900/demo-rotation.gif) |
+
+---
+
 <p align="center">
   <img width="240" src="https://github.com/Smithay/smithay/assets/20758186/7a84ab10-e229-4823-bad8-9c647546407b" alt="Smithay"/>
 </p>
