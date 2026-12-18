@@ -289,12 +289,17 @@ where
             }
             zwp_text_input_v3::Request::SetCursorRectangle { x, y, width, height } => {
                 // A caret can be a line, but a fully empty rectangle has no cursor area.
-                pending_state.cursor_rectangle = (width >= 0 && height >= 0 && (width > 0 || height > 0))
-                    .then(|| Rectangle::new((x, y).into(), (width, height).into()));
+                pending_state.cursor_rectangle = Some(
+                    (width >= 0 && height >= 0 && (width > 0 || height > 0))
+                        .then(|| Rectangle::new((x, y).into(), (width, height).into())),
+                );
             }
             zwp_text_input_v3::Request::Commit => {
                 let mut new_state = mem::take(pending_state);
                 let _ = pending_state;
+                let cursor_update = new_state.cursor_rectangle.take();
+                let enable = new_state.enable;
+                let new_session = enable == Some(true);
                 let active_text_input_id = &mut guard.active_text_input_id;
 
                 if active_text_input_id.is_some() && *active_text_input_id != Some(resource.id()) {
@@ -302,7 +307,7 @@ where
                     return;
                 }
 
-                match new_state.enable {
+                match enable {
                     Some(true) => {
                         *active_text_input_id = Some(resource.id());
                         // Drop the guard before calling to other subsystem.
@@ -316,6 +321,7 @@ where
                         drop(guard);
                         self.input_method_handle.deactivate_input_method(state);
                         state.deactivated();
+                        state.cursor_rectangle_changed(&focus, None);
                         return;
                     }
                     None => {
@@ -347,9 +353,19 @@ where
                     });
                 }
 
-                if let Some(rect) = new_state.cursor_rectangle.take() {
-                    self.input_method_handle
-                        .set_text_input_rectangle::<D>(state, rect);
+                match cursor_update {
+                    Some(Some(rect)) => {
+                        self.input_method_handle
+                            .set_text_input_rectangle::<D>(state, rect);
+                        state.cursor_rectangle_changed(&focus, Some(rect));
+                    }
+                    Some(None) => {
+                        state.cursor_rectangle_changed(&focus, None);
+                    }
+                    None if new_session => {
+                        state.cursor_rectangle_changed(&focus, None);
+                    }
+                    None => (),
                 }
 
                 self.input_method_handle.with_instance(|input_method| {
@@ -402,6 +418,6 @@ struct TextInputState {
     enable: Option<bool>,
     surrounding_text: Option<(String, u32, u32)>,
     content_type: Option<(ContentHint, ContentPurpose)>,
-    cursor_rectangle: Option<Rectangle<i32, Logical>>,
+    cursor_rectangle: Option<Option<Rectangle<i32, Logical>>>,
     text_change_cause: Option<ChangeCause>,
 }
