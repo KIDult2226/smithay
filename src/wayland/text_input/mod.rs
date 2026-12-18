@@ -52,10 +52,14 @@ use wayland_protocols::wp::text_input::zv3::server::{
     zwp_text_input_manager_v3::{self, ZwpTextInputManagerV3},
     zwp_text_input_v3::{ContentHint, ContentPurpose, ZwpTextInputV3},
 };
-use wayland_server::{Client, DataInit, Dispatch, DisplayHandle, GlobalDispatch, New, backend::GlobalId};
+use wayland_server::{
+    Client, DataInit, Dispatch, DisplayHandle, GlobalDispatch, New, backend::GlobalId,
+    protocol::wl_surface::WlSurface,
+};
 
 use crate::{
     input::{Seat, SeatHandler},
+    utils::{Logical, Rectangle},
     wayland::{Dispatch2, GlobalData, GlobalDispatch2},
 };
 
@@ -75,6 +79,15 @@ pub trait TextInputActivation {
 
     /// Code to run after text input is deactivated
     fn deactivated(&mut self) {}
+
+    /// Code to run after the focused text input commits a cursor rectangle update.
+    ///
+    /// `rect` is `Some` when the client committed a non-empty cursor rectangle for `surface`,
+    /// and `None` when a new edit session starts without one, the client clears it with an
+    /// empty rectangle, or the cursor rectangle belongs to no newly active session. The
+    /// rectangle is in the surface's logical coordinate space; compositors must map it to
+    /// top-level window content coordinates and validate it before sharing it.
+    fn cursor_rectangle_changed(&mut self, _surface: &WlSurface, _rect: Option<Rectangle<i32, Logical>>) {}
 }
 
 /// Extends [Seat] with text input functionality
