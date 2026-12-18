@@ -1,3 +1,16 @@
+> [!IMPORTANT]
+> **Y900 / 8E (SM8750) fork modifications** — maintained by [KIDult2226](https://github.com/KIDult2226) · part of the [Y900 / TB522FU Linux porting hub](https://github.com/KIDult2226/y900-porting).
+>
+> **通用 / Universal**
+> - Nested-output touch coordinate fix so press/move/release agree on nested rectangular outputs; screenshot old-frame read protection; HDR/color state handling for niri.
+>
+> **Y900 / 8E (SM8750) 专用 / specific**
+> - Used by Y900 niri for 3x/rotated nested and HDR validation; there is no standalone executable package (library consumed by niri).
+>
+> **Branch**: `master` · **Release**: [`y900-20261218`](https://github.com/KIDult2226/smithay/releases/tag/y900-20261218) · Release asset is a source snapshot of branch `integration/desktop`.
+
+---
+
 <p align="center">
   <img width="240" src="https://github.com/Smithay/smithay/assets/20758186/7a84ab10-e229-4823-bad8-9c647546407b" alt="Smithay"/>
 </p>
