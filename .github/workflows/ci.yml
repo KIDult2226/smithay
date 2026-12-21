@@ -329,7 +329,7 @@ jobs:
                   path: ./target/doc
 
             - name: Deploy to GitHub Pages
-              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master'  }}
+              if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/master' && github.repository == 'Smithay/smithay' }}
               uses: actions/deploy-pages@v5
 
 permissions:
