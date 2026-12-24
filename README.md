@@ -2,12 +2,12 @@
 > **Y900 / 8E (SM8750) fork modifications** — maintained by [KIDult2226](https://github.com/KIDult2226) · part of the [Y900 / TB522FU Linux porting hub](https://github.com/KIDult2226/y900-porting).
 >
 > **通用 / Universal**
-> - Nested-output touch coordinate fix so press/move/release agree on nested rectangular outputs; screenshot old-frame read protection; HDR/color state handling for niri.
+> - Nested-output touch coordinate consistency so press/move/release agree on nested rectangular outputs; screenshot old-frame read protection; HDR/color state handling for niri; text-input cursor-rectangle geometry; libdisplay-info 0.4 support; fractional fullscreen/layer-edge validation fixes.
 >
 > **Y900 / 8E (SM8750) 专用 / specific**
 > - Used by Y900 niri for 3x/rotated nested and HDR validation; there is no standalone executable package (library consumed by niri).
 >
-> **Branch**: `master` · **Release**: [`y900-20261218`](https://github.com/KIDult2226/smithay/releases/tag/y900-20261218) · Release asset is a source snapshot of branch `integration/desktop`.
+> **Branch**: `main` (`9d669a11`) · **Release**: [`desktop-2026.12.23.1`](https://github.com/KIDult2226/desktop-env-forks/releases/tag/desktop-2026.12.23.1) (pins `9d669a11`; `master` / `integration/desktop` are historical).
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## Desktop integration fork
 
-[`integration/desktop`](https://github.com/KIDult2226/desktop-env-forks) carries the HDR changes for the niri fork.
+[`main`](https://github.com/KIDult2226/smithay) (and release `desktop-2026.12.23.1`) carries the HDR, touch-coordinate and text-input changes for the niri fork.
 It also keeps a GLES target readable after a screenshot so that the next live background blit uses the new frame.
 Magnifying an offscreen texture clamps to its edges instead of blending in pixels from the opposite side.
 Run `cargo test -p smithay --lib backend::renderer::gles` with Mesa EGL to check both paths.
