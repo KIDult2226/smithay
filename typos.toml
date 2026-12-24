@@ -1,4 +1,5 @@
 [default]
+extend-ignore-words-re = ["(?i)^(cll|ser)$"]
 
 [default.extend-words]
 WRONLY = "WRONLY"
