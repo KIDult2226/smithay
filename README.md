@@ -7,7 +7,7 @@
 > **Y900 / 8E (SM8750) 专用 / specific**
 > - Used by Y900 niri for 3x/rotated nested and HDR validation; there is no standalone executable package (library consumed by niri).
 >
-> **Branch**: `main` (`9d669a11`) · **Release**: [`desktop-2026.12.24.1`](https://github.com/KIDult2226/desktop-env-forks/releases/tag/desktop-2026.12.24.1) (pins `9d669a11`; standalone source-snapshot releases removed in favor of stack pins).
+> **Branch**: `main` (`9d669a11`) · **Release**: [`desktop-2026.12.25.1`](https://github.com/KIDult2226/desktop-env-forks/releases/tag/desktop-2026.12.25.1) (pins `9d669a11`; standalone source-snapshot releases removed in favor of stack pins).
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## Desktop integration fork
 
-[`main`](https://github.com/KIDult2226/smithay) (and release `desktop-2026.12.24.1`) carries the HDR, touch-coordinate and text-input changes for the niri fork.
+[`main`](https://github.com/KIDult2226/smithay) (and release `desktop-2026.12.25.1`) carries the HDR, touch-coordinate and text-input changes for the niri fork.
 It also keeps a GLES target readable after a screenshot so that the next live background blit uses the new frame.
 Magnifying an offscreen texture clamps to its edges instead of blending in pixels from the opposite side.
 Run `cargo test -p smithay --lib backend::renderer::gles` with Mesa EGL to check both paths.
