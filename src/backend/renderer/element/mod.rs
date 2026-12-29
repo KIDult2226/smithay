@@ -568,6 +568,14 @@ pub trait Element {
     fn is_framebuffer_effect(&self) -> bool {
         false
     }
+
+    /// Extra physical pixels a framebuffer effect samples outside its geometry.
+    ///
+    /// Damage inside this padding still has to recapture the effect. Effects
+    /// that do not blur return 0.
+    fn framebuffer_effect_padding(&self) -> i32 {
+        0
+    }
 }
 
 /// A single render element

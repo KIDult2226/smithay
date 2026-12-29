@@ -106,7 +106,7 @@ use tracing::{info_span, instrument, trace, warn};
 use crate::{
     backend::renderer::{Frame, element::RenderElementPresentationState},
     output::{Output, OutputModeSource, OutputNoMode},
-    utils::{Buffer as BufferCoords, Physical, Rectangle, Scale, Size, Transform, user_data::UserDataMap},
+    utils::{Buffer as BufferCoords, Physical, Point, Rectangle, Scale, Size, Transform, user_data::UserDataMap},
 };
 
 use super::{
@@ -123,6 +123,19 @@ mod shaper;
 use shaper::DamageShaper;
 
 const MAX_AGE: usize = 4;
+
+fn inflate_damage(rect: Rectangle<i32, Physical>, padding: i32) -> Rectangle<i32, Physical> {
+    if padding <= 0 {
+        return rect;
+    }
+    Rectangle::new(
+        Point::from((rect.loc.x - padding, rect.loc.y - padding)),
+        Size::from((
+            rect.size.w.saturating_add(padding.saturating_mul(2)),
+            rect.size.h.saturating_add(padding.saturating_mul(2)),
+        )),
+    )
+}
 
 #[derive(Debug, Clone, Copy)]
 struct ElementInstanceState {
@@ -641,9 +654,9 @@ impl OutputDamageTracker {
             })
             .peekable();
 
-        if elements_gone.peek().is_some() {
-            force_effect_redraw = true;
-        }
+        // Gone-element geometry is added to damage below. An effect recaptures
+        // only when that damage, grown by its sample padding, overlaps it.
+        let _ = elements_gone.peek();
 
         for (_, state) in elements_gone {
             self.damage.extend(
@@ -659,9 +672,8 @@ impl OutputDamageTracker {
         element_damage.extend_from_slice(&self.last_state.opaque_regions);
         element_damage =
             Rectangle::subtract_rects_many_in_place(element_damage, self.opaque_regions.iter().copied());
-        if element_damage.iter().any(|rect| !rect.is_empty()) {
-            force_effect_redraw = true;
-        }
+        // Uncovered regions are added to damage below. Do not force every effect
+        // on the output to recapture because an opaque region moved elsewhere.
         self.damage.extend_from_slice(&element_damage);
 
         // we no longer need the element damage, return it so that we can
@@ -711,13 +723,12 @@ impl OutputDamageTracker {
                 .as_ref()
                 .and_then(|states| states.states.get(element.id()));
 
+            let padding = element.framebuffer_effect_padding().max(0);
             if element_state.needs_capture
                 || with_element_state.is_some_and(|state| state.needs_capture)
-                || self
-                    .damage
-                    .iter()
-                    .skip(damage_index)
-                    .any(|d| d.overlaps(intersection))
+                || self.damage.iter().skip(damage_index).any(|d| {
+                    inflate_damage(*d, padding).overlaps(intersection)
+                })
             {
                 element_state.needs_capture = true;
                 self.damage.push(intersection);
