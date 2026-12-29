@@ -129,7 +129,7 @@ fn inflate_damage(rect: Rectangle<i32, Physical>, padding: i32) -> Rectangle<i32
         return rect;
     }
     Rectangle::new(
-        Point::from((rect.loc.x - padding, rect.loc.y - padding)),
+        Point::from((rect.loc.x.saturating_sub(padding), rect.loc.y.saturating_sub(padding))),
         Size::from((
             rect.size.w.saturating_add(padding.saturating_mul(2)),
             rect.size.h.saturating_add(padding.saturating_mul(2)),
@@ -641,7 +641,7 @@ impl OutputDamageTracker {
         let mut force_effect_redraw = false;
 
         // add the damage for elements gone that are not covered an opaque region
-        let mut elements_gone = self
+        let elements_gone = self
             .last_state
             .elements
             .iter()
@@ -651,12 +651,7 @@ impl OutputDamageTracker {
                     .get(id)
                     .map(|state| state.presentation_state == RenderElementPresentationState::Skipped)
                     .unwrap_or(true)
-            })
-            .peekable();
-
-        // Gone-element geometry is added to damage below. An effect recaptures
-        // only when that damage, grown by its sample padding, overlaps it.
-        let _ = elements_gone.peek();
+            });
 
         for (_, state) in elements_gone {
             self.damage.extend(
@@ -726,9 +721,11 @@ impl OutputDamageTracker {
             let padding = element.framebuffer_effect_padding().max(0);
             if element_state.needs_capture
                 || with_element_state.is_some_and(|state| state.needs_capture)
-                || self.damage.iter().skip(damage_index).any(|d| {
-                    inflate_damage(*d, padding).overlaps(intersection)
-                })
+                || self
+                    .damage
+                    .iter()
+                    .skip(damage_index)
+                    .any(|d| inflate_damage(*d, padding).overlaps(intersection))
             {
                 element_state.needs_capture = true;
                 self.damage.push(intersection);

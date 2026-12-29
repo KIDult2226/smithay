@@ -680,6 +680,10 @@ where
     fn is_framebuffer_effect(&self) -> bool {
         (*self).is_framebuffer_effect()
     }
+
+    fn framebuffer_effect_padding(&self) -> i32 {
+        (*self).framebuffer_effect_padding()
+    }
 }
 
 impl<R, E> RenderElement<R> for &E
@@ -796,6 +800,10 @@ impl<E: Element> Element for NamespacedElement<E> {
 
     fn is_framebuffer_effect(&self) -> bool {
         self.inner.is_framebuffer_effect()
+    }
+
+    fn framebuffer_effect_padding(&self) -> i32 {
+        self.inner.framebuffer_effect_padding()
     }
 }
 
@@ -1117,6 +1125,19 @@ macro_rules! render_elements_internal {
                         #[$meta]
                     )*
                     Self::$body(x) => $crate::render_elements_internal!(@call is_framebuffer_effect; x)
+                ),*,
+                Self::_GenericCatcher(_) => unreachable!(),
+            }
+        }
+
+        fn framebuffer_effect_padding(&self) -> i32 {
+            match self {
+                $(
+                    #[allow(unused_doc_comments)]
+                    $(
+                        #[$meta]
+                    )*
+                    Self::$body(x) => $crate::render_elements_internal!(@call framebuffer_effect_padding; x)
                 ),*,
                 Self::_GenericCatcher(_) => unreachable!(),
             }
@@ -1809,6 +1830,10 @@ where
 
     fn is_framebuffer_effect(&self) -> bool {
         self.0.is_framebuffer_effect()
+    }
+
+    fn framebuffer_effect_padding(&self) -> i32 {
+        self.0.framebuffer_effect_padding()
     }
 }
 

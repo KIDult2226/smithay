@@ -91,6 +91,11 @@ impl<E: Element> Element for RescaleRenderElement<E> {
     fn is_framebuffer_effect(&self) -> bool {
         self.element.is_framebuffer_effect()
     }
+
+    fn framebuffer_effect_padding(&self) -> i32 {
+        let padding = f64::from(self.element.framebuffer_effect_padding());
+        (padding * self.scale.x.abs().max(self.scale.y.abs())).ceil() as i32
+    }
 }
 
 impl<R: Renderer, E: RenderElement<R>> RenderElement<R> for RescaleRenderElement<E> {
@@ -290,6 +295,10 @@ impl<E: Element> Element for CropRenderElement<E> {
     fn is_framebuffer_effect(&self) -> bool {
         self.element.is_framebuffer_effect()
     }
+
+    fn framebuffer_effect_padding(&self) -> i32 {
+        self.element.framebuffer_effect_padding()
+    }
 }
 
 impl<R: Renderer, E: RenderElement<R>> RenderElement<R> for CropRenderElement<E> {
@@ -406,6 +415,10 @@ impl<E: Element> Element for RelocateRenderElement<E> {
 
     fn is_framebuffer_effect(&self) -> bool {
         self.element.is_framebuffer_effect()
+    }
+
+    fn framebuffer_effect_padding(&self) -> i32 {
+        self.element.framebuffer_effect_padding()
     }
 }
 
