@@ -96,6 +96,13 @@ impl LayerMap {
         Ok(())
     }
 
+    /// Raise a mapped [`LayerSurface`] to the top of its layer.
+    pub fn raise_layer(&mut self, layer: &LayerSurface) {
+        if self.layers.shift_remove(layer) {
+            self.layers.insert(layer.clone());
+        }
+    }
+
     /// Remove a [`LayerSurface`] from this [`LayerMap`].
     pub fn unmap_layer(&mut self, layer: &LayerSurface) {
         if self.layers.shift_remove(layer) {
