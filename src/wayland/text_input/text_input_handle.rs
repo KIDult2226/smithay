@@ -298,6 +298,7 @@ where
                 let mut new_state = mem::take(pending_state);
                 let _ = pending_state;
                 let cursor_update = new_state.cursor_rectangle.take();
+                let empty_cursor_rect = matches!(cursor_update, Some(None));
                 let enable = new_state.enable;
                 let new_session = enable == Some(true);
                 let active_text_input_id = &mut guard.active_text_input_id;
@@ -313,7 +314,7 @@ where
                         // Drop the guard before calling to other subsystem.
                         drop(guard);
                         self.input_method_handle.activate_input_method(state, &focus);
-                        state.activated(new_state.content_type);
+                        state.activated(new_state.content_type, empty_cursor_rect);
                     }
                     Some(false) => {
                         *active_text_input_id = None;

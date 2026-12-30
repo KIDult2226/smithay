@@ -75,7 +75,17 @@ mod text_input_handle;
 /// Hooks for text input activation
 pub trait TextInputActivation {
     /// Code to run after text input is activated
-    fn activated(&mut self, _content_type: Option<(ContentHint, ContentPurpose)>) {}
+    ///
+    /// `empty_cursor_rect` is true when the enabling commit explicitly set a zero-area
+    /// cursor rectangle. Some clients (for example GTK's window-level IM context in
+    /// MyGO-Clash) enable text input on window focus without focusing a real text field;
+    /// compositors can keep auto-show quiet until a later non-empty rectangle arrives.
+    fn activated(
+        &mut self,
+        _content_type: Option<(ContentHint, ContentPurpose)>,
+        _empty_cursor_rect: bool,
+    ) {
+    }
 
     /// Code to run after text input is deactivated
     fn deactivated(&mut self) {}
